@@ -414,14 +414,24 @@ async function handleChat(
       content += "\n\n" + satelliteContext;
     }
 
-    const webContext = await getWebSearchContext(
-      originalQuestion,
-      env.TAVILY_API_KEY
-    );
+    
+const shouldSearchWeb =
+  CURRENT_INFO_PATTERN.test(originalQuestion) ||
+  /\b(cherche|recherche|internet|sur le web|en ligne|sources fiables|liens officiels|vérifie|confirme)\b/i.test(
+    originalQuestion
+  );
 
-    if (webContext) {
-      content += "\n\n" + webContext;
-    }
+if (shouldSearchWeb) {
+  const webContext = await getWebSearchContext(
+    originalQuestion,
+    env.TAVILY_API_KEY
+  );
+
+  if (webContext) {
+    content += "\n\n" + webContext;
+  }
+}
+    
 
     const intelligenceRequest: IntelligenceRequest = {
       type:
